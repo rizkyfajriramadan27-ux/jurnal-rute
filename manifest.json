@@ -1,0 +1,107 @@
+{
+  "id": "/jurnal-rute/",
+  "name": "Jurnal Rute — Travel Planner",
+  "short_name": "Jurnal Rute",
+  "description": "Travel planner pribadi offline-first dengan IndexedDB, itinerary harian, ringkasan anggaran, checklist packing, dan info perjalanan.",
+  "start_url": "./",
+  "scope": "./",
+  "dir": "ltr",
+  "lang": "id",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait-primary",
+  "background_color": "#F2F3F5",
+  "theme_color": "#0E6245",
+  "prefer_related_applications": false,
+  "categories": [
+    "travel",
+    "productivity",
+    "lifestyle"
+  ],
+  "launch_handler": {
+    "client_mode": "focus-existing"
+  },
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "screenshot-mobile.png",
+      "sizes": "720x1280",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Ringkasan trip dan itinerary harian Jurnal Rute di HP"
+    },
+    {
+      "src": "screenshot-desktop.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Tampilan desktop Jurnal Rute dengan navigasi hari dan KPI anggaran"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Itinerary Harian",
+      "short_name": "Itinerary",
+      "description": "Buka jadwal rute perjalanan per hari",
+      "url": "./?tab=itinerary",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Ringkasan Anggaran",
+      "short_name": "Anggaran",
+      "description": "Pantau total biaya, DP, dan sisa dana",
+      "url": "./?tab=budget",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Checklist Persiapan",
+      "short_name": "Checklist",
+      "description": "Cek barang bawaan, to-do, dan dokumen",
+      "url": "./?tab=checklist",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}

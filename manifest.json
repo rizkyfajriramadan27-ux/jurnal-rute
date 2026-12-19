@@ -13,8 +13,8 @@
     "minimal-ui"
   ],
   "orientation": "portrait-primary",
-  "background_color": "#F2F3F5",
-  "theme_color": "#0E6245",
+  "background_color": "#FFFFFF",
+  "theme_color": "#4F7469",
   "prefer_related_applications": false,
   "categories": [
     "travel",

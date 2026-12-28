@@ -1131,6 +1131,15 @@
           <span id="storage-count-label" class="text-ink-soft tabular">1 perjalanan</span>
         </div>
 
+        <button type="button" onclick="closeOverlay('data-modal'); openSheetSyncModal();" class="w-full flex items-center gap-3 p-3.5 rounded-xl border border-pine-border bg-pine-soft/50 hover:bg-pine-soft text-left transition-colors">
+          <span class="w-9 h-9 rounded-lg bg-pine text-on-pine inline-flex items-center justify-center shrink-0"><i data-lucide="cloud" class="w-4 h-4"></i></span>
+          <div class="min-w-0 flex-1">
+            <p class="text-sm font-bold text-ink">Sinkronisasi Google Sheet</p>
+            <p id="data-modal-sheet-status" class="text-xs text-ink-muted truncate">Tarik & kirim database lewat Apps Script.</p>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-ink-muted shrink-0"></i>
+        </button>
+
         <button type="button" onclick="closeOverlay('data-modal'); openTripsLibraryModal();" class="w-full flex items-center gap-3 p-3.5 rounded-xl border border-line bg-soft hover:bg-surface text-left transition-colors">
           <span class="w-9 h-9 rounded-lg bg-pine-soft text-pine inline-flex items-center justify-center shrink-0"><i data-lucide="layers" class="w-4 h-4"></i></span>
           <div>
@@ -1290,6 +1299,63 @@
   <!-- Toast -->
   
   <!-- MODAL: Appearance & Color Palette Picker -->
+  <!-- MODAL: Google Sheet Sync -->
+  <div id="sheet-sync-modal" class="overlay-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55" onclick="handleBackdropClick(event, 'sheet-sync-modal')">
+    <div class="modal-panel w-full max-w-md max-h-[85dvh] flex flex-col bg-surface rounded-2xl border border-line shadow-2xl overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="sheet-sync-modal-title">
+      <div class="px-6 py-4 border-b border-line flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-lg bg-pine-soft text-pine inline-flex items-center justify-center shrink-0">
+            <i data-lucide="sheet" class="w-4 h-4"></i>
+          </span>
+          <h3 id="sheet-sync-modal-title" class="text-lg font-extrabold text-ink">Sync Google Sheet</h3>
+        </div>
+        <button type="button" onclick="closeOverlay('sheet-sync-modal')" class="w-9 h-9 rounded-xl hover:bg-soft inline-flex items-center justify-center text-ink-soft hover:text-ink" aria-label="Tutup modal sync sheet">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 overflow-y-auto modal-scroll" data-lenis-prevent>
+        <div id="sheet-sync-status-box" class="px-3.5 py-2.5 rounded-xl bg-soft border border-line text-xs text-ink-soft flex items-center gap-2">
+          <i data-lucide="info" class="w-3.5 h-3.5 text-pine shrink-0"></i>
+          <span id="sheet-sync-status-text">Belum terhubung. Tempel URL Web App Apps Script dan token dari tab Settings.</span>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="sheet-webapp-url" class="block text-xs font-bold text-ink">URL Web App Apps Script</label>
+          <input id="sheet-webapp-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl bg-soft border border-line text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-pine/40 focus:border-pine" />
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="sheet-sync-token" class="block text-xs font-bold text-ink">Sync Token (tab Settings)</label>
+          <div class="relative flex items-center">
+            <input id="sheet-sync-token" type="password" placeholder="Masukkan token rahasia kamu" class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-soft border border-line text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-pine/40 focus:border-pine" />
+            <button type="button" onclick="toggleSheetTokenVisibility()" class="absolute right-2.5 w-7 h-7 rounded-lg hover:bg-surface inline-flex items-center justify-center text-ink-muted hover:text-ink" aria-label="Tampilkan atau sembunyikan token">
+              <i id="sheet-token-eye" data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-2 pt-1">
+          <button type="button" id="btn-sheet-pull" onclick="pullFromGoogleSheet()" class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-pine text-on-pine text-sm font-bold hover:opacity-95 active:scale-[0.99] transition-all">
+            <i data-lucide="cloud-download" class="w-4 h-4"></i>
+            <span>Tarik dari Sheet</span>
+          </button>
+          <button type="button" id="btn-sheet-push" onclick="pushToGoogleSheet()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-soft border border-line text-ink text-sm font-bold hover:bg-pine-soft/60 hover:border-pine-border transition-colors">
+            <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+            <span>Kirim ke Sheet</span>
+          </button>
+          <button type="button" id="btn-sheet-test" onclick="testSheetConnection()" class="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-ink-soft hover:text-ink hover:bg-soft transition-colors">
+            <i data-lucide="plug-zap" class="w-3.5 h-3.5"></i>
+            <span>Simpan Pengaturan & Tes Koneksi</span>
+          </button>
+        </div>
+
+        <p class="text-[11px] leading-relaxed text-ink-muted pt-1">
+          Data teks, jadwal, anggaran, dan checklist tersimpan utuh di tab <strong>Trips_DB</strong>. Foto inline base64 berukuran besar otomatis disimpan lokal di HP supaya tidak melewati batas 50.000 karakter per sel Google Sheet.
+        </p>
+      </div>
+    </div>
+  </div>
+
   <div id="palette-modal" class="overlay-backdrop fixed inset-0 z-[72] flex items-end sm:items-center justify-center sm:p-4 bg-black/55 backdrop-blur-[2px]" onclick="handleBackdropClick(event, 'palette-modal')">
     <div class="cs-sheet-panel w-full sm:max-w-sm bg-surface rounded-t-3xl sm:rounded-2xl border border-line shadow-2xl overflow-hidden flex flex-col max-h-[85vh] max-h-[85dvh]" role="dialog" aria-modal="true" aria-labelledby="palette-modal-title">
       <div class="sm:hidden flex justify-center pt-2.5 pb-1 shrink-0" aria-hidden="true">
@@ -3285,6 +3351,285 @@
     document.addEventListener('DOMContentLoaded', syncAppearanceUI);
 
   
+    
+    // === Google Sheet Sync (Apps Script Web App) ===
+    const SHEET_URL_KEY = 'jurnal_rute_sheet_url';
+    const SHEET_TOKEN_KEY = 'jurnal_rute_sheet_token';
+    const SHEET_LAST_SYNC_KEY = 'jurnal_rute_sheet_last_sync';
+
+    function getSheetConfig() {
+      let url = '', token = '', lastSync = '';
+      try {
+        url = (localStorage.getItem(SHEET_URL_KEY) || '').trim();
+        token = (localStorage.getItem(SHEET_TOKEN_KEY) || '').trim();
+        lastSync = localStorage.getItem(SHEET_LAST_SYNC_KEY) || '';
+      } catch (e) {}
+      return { url, token, lastSync };
+    }
+
+    function saveSheetConfigFromInputs() {
+      const urlEl = document.getElementById('sheet-webapp-url');
+      const tokEl = document.getElementById('sheet-sync-token');
+      const url = (urlEl ? urlEl.value : '').trim();
+      const token = (tokEl ? tokEl.value : '').trim();
+      try {
+        localStorage.setItem(SHEET_URL_KEY, url);
+        localStorage.setItem(SHEET_TOKEN_KEY, token);
+      } catch (e) {}
+      updateSheetStatusSummary();
+      return { url, token };
+    }
+
+    function setSheetModalStatus(msg, tone) {
+      const box = document.getElementById('sheet-sync-status-box');
+      const txt = document.getElementById('sheet-sync-status-text');
+      if (txt) txt.textContent = msg;
+      if (!box) return;
+      box.className = 'px-3.5 py-2.5 rounded-xl border text-xs flex items-center gap-2 ' + (
+        tone === 'ok'
+          ? 'bg-pine-soft/70 border-pine-border text-pine font-semibold'
+          : tone === 'error'
+            ? 'bg-red-500/10 border-red-500/30 text-red-600 dark:text-red-400 font-semibold'
+            : 'bg-soft border-line text-ink-soft'
+      );
+    }
+
+    function updateSheetStatusSummary() {
+      const el = document.getElementById('data-modal-sheet-status');
+      if (!el) return;
+      const cfg = getSheetConfig();
+      if (!cfg.url) {
+        el.textContent = 'Belum terhubung. Tempel URL Web App.';
+      } else if (cfg.lastSync) {
+        try {
+          const dt = new Date(cfg.lastSync);
+          el.textContent = 'Terakhir sync: ' + dt.toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+        } catch (e) {
+          el.textContent = 'Terhubung ke Google Sheet';
+        }
+      } else {
+        el.textContent = 'Terhubung • siap Tarik / Kirim data';
+      }
+    }
+
+    function openSheetSyncModal() {
+      const cfg = getSheetConfig();
+      const urlEl = document.getElementById('sheet-webapp-url');
+      const tokEl = document.getElementById('sheet-sync-token');
+      if (urlEl) urlEl.value = cfg.url;
+      if (tokEl) tokEl.value = cfg.token;
+      if (cfg.url && cfg.lastSync) {
+        try {
+          const dt = new Date(cfg.lastSync);
+          setSheetModalStatus('Terhubung. Sync terakhir: ' + dt.toLocaleString('id-ID'), 'ok');
+        } catch (e) {
+          setSheetModalStatus('Terhubung ke Google Sheet.', 'ok');
+        }
+      } else if (cfg.url) {
+        setSheetModalStatus('URL tersimpan. Siap tes koneksi, tarik, atau kirim data.', 'idle');
+      } else {
+        setSheetModalStatus('Belum terhubung. Tempel URL Web App Apps Script dan token dari tab Settings.', 'idle');
+      }
+      openOverlay('sheet-sync-modal');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleSheetTokenVisibility() {
+      const tokEl = document.getElementById('sheet-sync-token');
+      const eyeEl = document.getElementById('sheet-token-eye');
+      if (!tokEl) return;
+      const isPwd = tokEl.type === 'password';
+      tokEl.type = isPwd ? 'text' : 'password';
+      if (eyeEl) {
+        eyeEl.setAttribute('data-lucide', isPwd ? 'eye-off' : 'eye');
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
+    function setSheetButtonsDisabled(disabled) {
+      ['btn-sheet-pull', 'btn-sheet-push', 'btn-sheet-test'].forEach((id) => {
+        const b = document.getElementById(id);
+        if (b) {
+          b.disabled = disabled;
+          b.style.opacity = disabled ? '0.65' : '';
+        }
+      });
+    }
+
+    function stripInlineDataImages(obj) {
+      if (typeof obj === 'string') {
+        if (obj.startsWith('data:image/') && obj.length > 2048) return '';
+        return obj;
+      }
+      if (Array.isArray(obj)) return obj.map(stripInlineDataImages);
+      if (obj && typeof obj === 'object') {
+        const out = {};
+        for (const k of Object.keys(obj)) out[k] = stripInlineDataImages(obj[k]);
+        return out;
+      }
+      return obj;
+    }
+
+    function mergePreservingLocalImages(incoming, local) {
+      if (!incoming || !local) return incoming;
+      if (incoming.meta && local.meta && !incoming.meta.coverImage && local.meta.coverImage) {
+        incoming.meta.coverImage = local.meta.coverImage;
+      }
+      if (Array.isArray(incoming.days) && Array.isArray(local.days)) {
+        const localById = {};
+        local.days.forEach((d) => { if (d && d.id) localById[d.id] = d; });
+        incoming.days.forEach((d) => {
+          const ld = d && localById[d.id];
+          if (ld && !d.image && ld.image) d.image = ld.image;
+        });
+      }
+      return incoming;
+    }
+
+    async function testSheetConnection() {
+      const { url, token } = saveSheetConfigFromInputs();
+      if (!url || !token) {
+        setSheetModalStatus('URL Web App dan Sync Token wajib diisi dulu.', 'error');
+        return;
+      }
+      setSheetButtonsDisabled(true);
+      setSheetModalStatus('Mengecek koneksi ke Google Sheet...', 'idle');
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(`${url}${sep}action=ping&token=${encodeURIComponent(token)}`, { method: 'GET' });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Koneksi ditolak');
+        if (json.last_sync_at) {
+          try { localStorage.setItem(SHEET_LAST_SYNC_KEY, json.last_sync_at); } catch (e) {}
+        }
+        updateSheetStatusSummary();
+        setSheetModalStatus(`Terhubung! Ditemukan ${json.count || 0} trip di tab Trips_DB.`, 'ok');
+        showToast('Koneksi Google Sheet berhasil');
+      } catch (err) {
+        setSheetModalStatus('Gagal terhubung: ' + (err.message || 'cek URL / token / deployment Web App'), 'error');
+      } finally {
+        setSheetButtonsDisabled(false);
+      }
+    }
+
+    async function pullFromGoogleSheet() {
+      const { url, token } = saveSheetConfigFromInputs();
+      if (!url || !token) {
+        setSheetModalStatus('URL Web App dan Sync Token wajib diisi dulu.', 'error');
+        return;
+      }
+      setSheetButtonsDisabled(true);
+      setSheetModalStatus('Menarik data trip dari Google Sheet...', 'idle');
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(`${url}${sep}action=pull&token=${encodeURIComponent(token)}`, { method: 'GET' });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Gagal menarik data');
+        const remoteTrips = Array.isArray(json.trips) ? json.trips : [];
+        if (remoteTrips.length === 0) {
+          setSheetModalStatus('Sheet masih kosong (belum ada trip di Trips_DB). Gunakan Kirim ke Sheet untuk mengisi data pertama.', 'idle');
+          showToast('Belum ada trip di Sheet');
+          return;
+        }
+
+        let imported = 0;
+        for (const rt of remoteTrips) {
+          if (!rt || !rt.id || !rt.data || !rt.data.meta || !Array.isArray(rt.data.days)) continue;
+          let localRec = idbInstance ? await idbGet('trips', rt.id) : memoryTripsFallback[rt.id];
+          if (!localRec && memoryTripsFallback[rt.id]) localRec = memoryTripsFallback[rt.id];
+          const mergedData = mergePreservingLocalImages(rt.data, localRec ? localRec.data : null);
+          const ts = Number(rt.updatedAt) || Date.now();
+          memoryTripsFallback[rt.id] = { id: rt.id, updatedAt: ts, data: JSON.parse(JSON.stringify(mergedData)) };
+          upsertTripsIndexEntry(rt.id, mergedData, ts);
+          if (idbInstance) {
+            await idbPut('trips', { id: rt.id, updatedAt: ts, data: mergedData });
+          }
+          imported++;
+        }
+
+        const preferredId = (json.active_trip_id && memoryTripsFallback[json.active_trip_id])
+          ? json.active_trip_id
+          : (memoryTripsFallback[activeTripId] ? activeTripId : remoteTrips[0].id);
+
+        if (preferredId && memoryTripsFallback[preferredId]) {
+          activeTripId = preferredId;
+          appState = memoryTripsFallback[preferredId].data;
+          if (idbInstance) await idbPut('meta', { key: 'activeTripId', value: activeTripId });
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+        }
+
+        const syncTime = new Date().toISOString();
+        try { localStorage.setItem(SHEET_LAST_SYNC_KEY, syncTime); } catch (e) {}
+        selectedDayFilter = 'all';
+        selectedCatFilter = 'all';
+        budgetAnimatedOnce = false;
+        renderAll();
+        updateTripCountUI();
+        updateSheetStatusSummary();
+
+        const skipNote = Array.isArray(json.skipped) && json.skipped.length ? ` (${json.skipped.length} baris dilewati)` : '';
+        setSheetModalStatus(`Berhasil menarik ${imported} trip dari Google Sheet${skipNote}.`, 'ok');
+        showToast(`Tarik ${imported} trip dari Sheet selesai`);
+      } catch (err) {
+        setSheetModalStatus('Gagal menarik data: ' + (err.message || 'periksa koneksi/token'), 'error');
+      } finally {
+        setSheetButtonsDisabled(false);
+      }
+    }
+
+    async function pushToGoogleSheet() {
+      const { url, token } = saveSheetConfigFromInputs();
+      if (!url || !token) {
+        setSheetModalStatus('URL Web App dan Sync Token wajib diisi dulu.', 'error');
+        return;
+      }
+      setSheetButtonsDisabled(true);
+      setSheetModalStatus('Mengirim semua trip ke Google Sheet...', 'idle');
+      try {
+        // Ensure active trip is persisted first
+        saveState();
+        let records = idbInstance ? await idbGetAll('trips') : Object.values(memoryTripsFallback);
+        if (!Array.isArray(records) || records.length === 0) {
+          records = [{ id: activeTripId, updatedAt: Date.now(), data: appState }];
+        }
+
+        const payloadTrips = records.map((r) => ({
+          id: r.id,
+          updatedAt: r.updatedAt || Date.now(),
+          data: stripInlineDataImages(r.data)
+        }));
+
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'push',
+            token: token,
+            active_trip_id: activeTripId,
+            trips: payloadTrips
+          })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Gagal mengirim data');
+
+        const syncTime = json.last_sync_at || new Date().toISOString();
+        try { localStorage.setItem(SHEET_LAST_SYNC_KEY, syncTime); } catch (e) {}
+        updateSheetStatusSummary();
+
+        const overNote = Array.isArray(json.oversized) && json.oversized.length
+          ? ` (${json.oversized.length} trip terlalu besar dilewati)`
+          : '';
+        setSheetModalStatus(`Berhasil mengirim ${json.count || payloadTrips.length} trip ke tab Trips_DB${overNote}.`, 'ok');
+        showToast(`Kirim ${json.count || payloadTrips.length} trip ke Sheet selesai`);
+      } catch (err) {
+        setSheetModalStatus('Gagal mengirim data: ' + (err.message || 'periksa URL / deployment Web App'), 'error');
+      } finally {
+        setSheetButtonsDisabled(false);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', updateSheetStatusSummary);
+
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then((reg) => {

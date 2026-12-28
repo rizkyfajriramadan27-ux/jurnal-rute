@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jurnal-rute-v11';
+const CACHE_NAME = 'jurnal-rute-v12';
 const APP_SHELL = [
   './',
   './index.html',

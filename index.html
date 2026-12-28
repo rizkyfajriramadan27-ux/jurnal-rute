@@ -1071,14 +1071,14 @@
 
   <!-- MODAL: Edit Trip Profile -->
   <div id="trip-modal" class="overlay-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55" onclick="handleBackdropClick(event, 'trip-modal')">
-    <div class="modal-panel w-full max-w-md bg-surface rounded-2xl border border-line shadow-2xl overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="trip-modal-title">
+    <div class="modal-panel w-full max-w-md max-h-[85dvh] flex flex-col bg-surface rounded-2xl border border-line shadow-2xl overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="trip-modal-title">
       <div class="px-6 py-4 border-b border-line flex items-center justify-between">
         <h3 id="trip-modal-title" class="text-lg font-extrabold text-ink">Edit Info Perjalanan</h3>
         <button type="button" onclick="closeOverlay('trip-modal')" class="w-9 h-9 rounded-xl hover:bg-soft inline-flex items-center justify-center text-ink-soft hover:text-ink" aria-label="Tutup modal info trip">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <form onsubmit="saveTripMeta(event)" class="p-6 space-y-4">
+      <form onsubmit="saveTripMeta(event)" class="p-6 space-y-4 overflow-y-auto modal-scroll" data-lenis-prevent>
         <div>
           <label for="meta-title" class="block text-xs font-semibold text-ink-soft mb-1">Nama Perjalanan *</label>
           <input id="meta-title" type="text" required placeholder="Mis. Liburan Yogyakarta" class="w-full px-3 py-2 text-sm bg-soft border border-line rounded-xl text-ink focus:bg-surface focus:border-pine min-h-[42px]" />
@@ -1104,6 +1104,14 @@
         <div>
           <label for="meta-target" class="block text-xs font-semibold text-ink-soft mb-1">Target Anggaran Maksimal (Rp)</label>
           <input id="meta-target" type="number" min="0" step="10000" placeholder="Mis. 2000000" class="w-full px-3 py-2 text-sm bg-soft border border-line rounded-xl text-ink tabular focus:bg-surface focus:border-pine min-h-[42px]" />
+        </div>
+        <div>
+          <label for="meta-cover" class="block text-xs font-semibold text-ink-soft mb-1">Foto Sampul Trip (Link Google Drive / URL)</label>
+          <input id="meta-cover" type="url" oninput="previewTripCoverInput()" placeholder="Tempel link foto dari folder Google Drive..." class="w-full px-3 py-2 text-sm bg-soft border border-line rounded-xl text-ink focus:bg-surface focus:border-pine min-h-[42px]" />
+          <p class="text-[11px] text-ink-muted mt-1 leading-snug">Simpan semua foto sampul di folder Google Drive <em>Jurnal Rute — Photos</em> (akses <em>Siapa saja dengan link</em>), lalu tempel linknya di sini. Link Drive otomatis dikonversi.</p>
+          <div id="meta-cover-preview-wrap" class="hidden mt-2 relative rounded-xl overflow-hidden aspect-[16/9] border border-line bg-soft">
+            <img id="meta-cover-preview" src="" alt="Preview foto sampul" class="w-full h-full object-cover" />
+          </div>
         </div>
         <div class="pt-4 flex items-center justify-end gap-2 border-t border-line">
           <button type="button" onclick="closeOverlay('trip-modal')" class="px-4 py-2 rounded-xl text-sm font-semibold text-ink-soft hover:bg-soft min-h-[42px]">Batal</button>
@@ -1996,8 +2004,17 @@
       document.getElementById('sample-badge').classList.toggle('hidden', !appState.isSample);
       const heroImgEl = document.getElementById('hero-image');
       if (heroImgEl) {
-        const showBromoPhoto = Boolean(appState.isSample);
-        heroImgEl.classList.toggle('hidden', !showBromoPhoto);
+        const coverSrc = normalizeCoverImageUrl((m && m.coverImage) || '');
+        if (coverSrc) {
+          heroImgEl.src = coverSrc;
+          heroImgEl.alt = (m && m.title) ? m.title : 'Foto Sampul Trip';
+          heroImgEl.classList.remove('hidden');
+        } else if (appState.isSample && typeof SAMPLE_PHOTOS !== 'undefined' && SAMPLE_PHOTOS.hero) {
+          heroImgEl.src = SAMPLE_PHOTOS.hero;
+          heroImgEl.classList.remove('hidden');
+        } else {
+          heroImgEl.classList.add('hidden');
+        }
       }
 
       const b = getBudgetStats();
@@ -3095,6 +3112,31 @@
       notesTimeout = setTimeout(() => { saveState(); if (st) st.textContent = 'Tersimpan'; }, 350);
     }
 
+    function normalizeCoverImageUrl(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return '';
+      const m1 = s.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (m1 && m1[1]) return `https://drive.google.com/thumbnail?id=${m1[1]}&sz=w1200`;
+      const m2 = s.match(/drive\.google\.com\/(?:open|uc)\?[^#]*id=([a-zA-Z0-9_-]+)/);
+      if (m2 && m2[1]) return `https://drive.google.com/thumbnail?id=${m2[1]}&sz=w1200`;
+      return s;
+    }
+
+    function previewTripCoverInput() {
+      const input = document.getElementById('meta-cover');
+      const wrap = document.getElementById('meta-cover-preview-wrap');
+      const img = document.getElementById('meta-cover-preview');
+      if (!input || !wrap || !img) return;
+      const url = normalizeCoverImageUrl(input.value);
+      if (url && /^https?:\/\//i.test(url)) {
+        img.src = url;
+        wrap.classList.remove('hidden');
+      } else {
+        img.src = '';
+        wrap.classList.add('hidden');
+      }
+    }
+
     function openTripModal(isNew = false) {
       const m = appState.meta;
       const titleEl = document.getElementById('trip-modal-title');
@@ -3108,6 +3150,8 @@
         document.getElementById('meta-duration').value = '';
         document.getElementById('meta-travelers').value = '';
         document.getElementById('meta-target').value = '';
+        document.getElementById('meta-cover').value = '';
+        previewTripCoverInput();
       } else {
         pendingNewTripMode = false;
         if (titleEl) titleEl.textContent = 'Edit Info Perjalanan';
@@ -3118,6 +3162,8 @@
         document.getElementById('meta-duration').value = m.duration || '';
         document.getElementById('meta-travelers').value = m.travelers || '';
         document.getElementById('meta-target').value = m.targetBudget ? m.targetBudget : '';
+        document.getElementById('meta-cover').value = m.coverImage || '';
+        previewTripCoverInput();
       }
       openOverlay('trip-modal');
       setTimeout(() => { document.getElementById('meta-title')?.focus(); }, 60);
@@ -3136,7 +3182,8 @@
         pendingNewTripMode = false;
         activeTripId = 'trip-' + Date.now();
         appState = createBlankData();
-        appState.meta = { title, dates, route, duration, travelers, targetBudget };
+        const coverImage = normalizeCoverImageUrl(document.getElementById('meta-cover')?.value || '');
+        appState.meta = { title, dates, route, duration, travelers, targetBudget, coverImage };
         selectedDayFilter = 'all'; selectedCatFilter = 'all'; searchQuery = '';
         const searchEl = document.getElementById('itinerary-search');
         if (searchEl) searchEl.value = '';
@@ -3144,7 +3191,8 @@
         saveState(); closeOverlay('trip-modal'); renderAll();
         showToast(`Perjalanan "${title}" dibuat`);
       } else {
-        appState.meta = { ...appState.meta, title, dates, route, duration, travelers, targetBudget };
+        const coverImage = normalizeCoverImageUrl(document.getElementById('meta-cover')?.value || '');
+        appState.meta = { ...appState.meta, title, dates, route, duration, travelers, targetBudget, coverImage };
         saveState(); closeOverlay('trip-modal'); renderAll();
         showToast('Info perjalanan diperbarui');
       }

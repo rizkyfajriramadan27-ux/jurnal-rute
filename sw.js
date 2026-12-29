@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jurnal-rute-v14';
+const CACHE_NAME = 'jurnal-rute-v16-2';
 const APP_SHELL = [
   './',
   './index.html',
@@ -28,15 +28,32 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
+  let reqUrl;
+  try {
+    reqUrl = new URL(event.request.url);
+  } catch (e) {
+    return;
+  }
+
+  // Never cache Google Apps Script sync endpoints or cross-origin APIs/images
+  if (reqUrl.hostname.includes('script.google.com') || reqUrl.hostname.includes('script.googleusercontent.com')) {
+    return;
+  }
+  if (reqUrl.origin !== self.location.origin) {
+    return;
+  }
+
   const isNav = event.request.mode === 'navigate' ||
-    event.request.url.endsWith('/index.html') ||
-    event.request.url.endsWith('/manifest.json');
+    reqUrl.pathname === '/' ||
+    reqUrl.pathname.endsWith('/') ||
+    reqUrl.pathname.endsWith('/index.html') ||
+    reqUrl.pathname.endsWith('/manifest.json');
 
   if (isNav) {
     event.respondWith(
       fetch(event.request)
         .then((response) => {
-          if (response && response.status === 200) {
+          if (response && response.status === 200 && response.type === 'basic') {
             const clone = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
           }
@@ -51,12 +68,12 @@ self.addEventListener('fetch', (event) => {
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
       return fetch(event.request).then((response) => {
-        if (response && (response.status === 200 || response.type === 'opaque')) {
+        if (response && response.status === 200 && response.type === 'basic') {
           const clone = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
         }
         return response;
-      }).catch(() => caches.match('./index.html'));
+      });
     })
   );
 });
